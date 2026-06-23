@@ -1,23 +1,19 @@
 $raw = Get-Content ./sample.txt
 $split = $raw.Split()
 
-function ParseNode {
-  $children = $args[0][0]
-  $metadata = $args[0][1]
-  $res = @()
-  if ($children -gt 0) {
-    0..($children - 1) | ForEach-Object {
-      $res += ParseNode $args[0][2..($args[0].Count - 1)] $args[0][0] $args[0][1]
-    }
+function parseNode([int[]] $in){
+  $children = $in[0]
+  $meta = $in[1]
+  $rest = $in[2..$($in.Count - 1 - $meta)]
+  $ret = 0
+  0..$children | ForEach-Object {
+    $ret += parseNode($rest)
   }
-  else {
-    for ($i = 0; $i -lt $metadata; $i++) {
-      $res += $args[0][$i]
-    }
-  }
-  $res
+  $ret 
 }
 
-$metadata = ParseNode $split
-
-Write-Host $metadata
+Write-Host $split
+Write-Host $(ParseNode($split))
+Write-Host $split[0]
+Write-Host $split[1]
+Write-Host $split[2..$($split.Count - 1 - $split[1])]
